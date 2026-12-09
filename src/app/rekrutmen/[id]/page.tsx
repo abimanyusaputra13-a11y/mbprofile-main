@@ -37,7 +37,7 @@ export default async function RecruitmentDetailPage({
   }
 
   const { period, organization, positions, requirements, stages } = data;
-  const { isClosed, isUpcoming, isOpen } = getRecruitmentWindowState(period);
+  const { isClosed, isInProgress, isUpcoming, isOpen } = getRecruitmentWindowState(period);
 
   const applyHref = context.isAuthenticated
     ? `/rekrutmen/${period.id}/daftar`
@@ -86,6 +86,10 @@ export default async function RecruitmentDetailPage({
                     <Badge variant="neutral" size="sm">
                       Pendaftaran Ditutup
                     </Badge>
+                  ) : isInProgress ? (
+                    <Badge variant="brand" size="sm">
+                      Proses Seleksi Berlangsung
+                    </Badge>
                   ) : isUpcoming ? (
                     <Badge variant="yellow" size="sm">
                       Segera Dibuka
@@ -93,6 +97,11 @@ export default async function RecruitmentDetailPage({
                   ) : (
                     <Badge variant="green" size="sm">
                       Sedang Dibuka
+                    </Badge>
+                  )}
+                  {period.is_demo && (
+                    <Badge variant="purple" size="sm">
+                      DEMO RECRUITMENT
                     </Badge>
                   )}
                 </div>
@@ -120,6 +129,21 @@ export default async function RecruitmentDetailPage({
                     {context.isAuthenticated ? 'Daftar Sekarang' : 'Masuk untuk Mendaftar'}
                   </PrimaryButton>
                 </Link>
+              ) : isInProgress ? (
+                <div className="flex flex-col items-start md:items-end gap-2">
+                  <div className="px-4 py-2.5 rounded-2xl bg-blue-50 text-blue-700 border border-blue-200 text-xs font-bold inline-flex items-center gap-2">
+                    <Clock className="size-4" />
+                    Proses Seleksi Berlangsung
+                  </div>
+                  {context.isAuthenticated && (
+                    <Link
+                      href="/dashboard/aplikasi"
+                      className="text-xs font-semibold text-blue-600 hover:underline"
+                    >
+                      Pantau Status Lamaran Saya →
+                    </Link>
+                  )}
+                </div>
               ) : (
                 <div className="px-4 py-2.5 rounded-2xl bg-neutral-100 text-neutral-600 text-xs font-bold inline-flex items-center gap-2">
                   <AlertCircle className="size-4" />
@@ -129,6 +153,17 @@ export default async function RecruitmentDetailPage({
             </div>
           </div>
         </div>
+
+        {period.is_demo && (
+          <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-5 py-3.5 flex items-start gap-3 text-xs text-purple-900">
+            <AlertCircle className="size-4 text-purple-700 shrink-0 mt-0.5" />
+            <p className="leading-relaxed">
+              <strong>Contoh Rekrutmen (DEMO RECRUITMENT / SIMULASI):</strong> Informasi lowongan,
+              posisi, dan tahapan seleksi ini adalah data simulasi untuk demonstrasi platform dan
+              bukan pengumuman resmi dari {organization.name}.
+            </p>
+          </div>
+        )}
 
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
           <div className="lg:col-span-8 space-y-6">

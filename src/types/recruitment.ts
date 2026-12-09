@@ -42,6 +42,7 @@ export interface RecruitmentPeriodRow {
   recruitment_status: RecruitmentStatus;
   published_at: string | null;
   results_published_at: string | null;
+  is_demo?: boolean;
   created_by: string;
   created_at: string;
   updated_at: string;

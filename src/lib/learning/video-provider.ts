@@ -9,6 +9,7 @@ export interface ResolvedPlaybackSource {
   playable: boolean;
   embedUrl?: string;
   streamUrl?: string;
+  contentMarkdown?: string;
   error?: string;
 }
 
@@ -48,6 +49,9 @@ export function validateVideoSource(
   source: string
 ): { valid: true; normalized: string } | { valid: false; error: string } {
   const trimmed = source.trim();
+  if (provider === 'text') {
+    return { valid: true, normalized: '' };
+  }
   if (!trimmed) {
     return { valid: false, error: 'Sumber video wajib diisi.' };
   }

@@ -45,10 +45,18 @@ export default async function ApplyRecruitmentPage({
         {isClosed ? (
           <ErrorState
             title="Pendaftaran Tidak Tersedia"
-            message="Periode pendaftaran ini belum dibuka atau sudah melewati batas waktu pendaftaran."
+            message="Periode pendaftaran ini belum dibuka, sedang dalam tahap seleksi, atau sudah melewati batas waktu pendaftaran."
           />
         ) : (
-          <ApplyWizardClient detail={data} />
+          <>
+            {data.period.is_demo && (
+              <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-3 text-xs text-purple-900">
+                <strong>SIMULASI (DEMO RECRUITMENT):</strong> Formulir ini terhubung ke data
+                simulasi rekrutmen untuk pengujian alur pendaftaran.
+              </div>
+            )}
+            <ApplyWizardClient detail={data} />
+          </>
         )}
       </div>
     </PageContainer>

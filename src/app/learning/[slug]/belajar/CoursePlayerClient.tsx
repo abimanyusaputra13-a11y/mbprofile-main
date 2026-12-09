@@ -23,6 +23,7 @@ import {
   CheckCircle2,
   ChevronLeft,
   ChevronRight,
+  FileText,
   PlayCircle,
   AlertCircle,
   RefreshCw,
@@ -122,61 +123,83 @@ export function CoursePlayerClient({
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {/* Video Player & Controls */}
+        {/* Video / Text Lesson Player & Controls */}
         <div className="lg:col-span-8 space-y-4">
-          <div className="relative aspect-video w-full rounded-3xl bg-slate-950 overflow-hidden shadow-lg">
-            {!currentVideo || !playback || !playback.playable || videoError ? (
-              <div className="w-full h-full flex flex-col items-center justify-center text-white p-6 text-center space-y-3">
-                <AlertCircle className="size-8 text-amber-400" />
-                <p className="text-sm font-bold">
-                  {playback?.error || 'Video tidak dapat diputar saat ini.'}
-                </p>
-                <SecondaryButton
-                  size="sm"
-                  onClick={() => {
-                    setVideoError(false);
-                    setVideoLoading(true);
-                    router.refresh();
+          {currentVideo && (currentVideo.lesson_type === 'text' || playback?.provider === 'text') ? (
+            <article className="rounded-3xl bg-white border border-neutral-200/90 p-6 sm:p-8 shadow-xs space-y-5">
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="brand" size="sm">
+                  <FileText className="size-3 mr-1" />
+                  Materi Bacaan
+                </Badge>
+                {currentVideo.duration_seconds ? (
+                  <span className="text-xs text-neutral-500">
+                    Estimasi baca ~{Math.max(1, Math.ceil(currentVideo.duration_seconds / 60))} menit
+                  </span>
+                ) : null}
+              </div>
+              <div className="space-y-3 text-sm text-neutral-800 leading-relaxed whitespace-pre-line">
+                {playback?.contentMarkdown ||
+                  currentVideo.content_markdown ||
+                  currentVideo.description ||
+                  'Konten materi belum tersedia.'}
+              </div>
+            </article>
+          ) : (
+            <div className="relative aspect-video w-full rounded-3xl bg-slate-950 overflow-hidden shadow-lg">
+              {!currentVideo || !playback || !playback.playable || videoError ? (
+                <div className="w-full h-full flex flex-col items-center justify-center text-white p-6 text-center space-y-3">
+                  <AlertCircle className="size-8 text-amber-400" />
+                  <p className="text-sm font-bold">
+                    {playback?.error || 'Video tidak dapat diputar saat ini.'}
+                  </p>
+                  <SecondaryButton
+                    size="sm"
+                    onClick={() => {
+                      setVideoError(false);
+                      setVideoLoading(true);
+                      router.refresh();
+                    }}
+                  >
+                    <RefreshCw className="size-3.5" /> Coba Lagi
+                  </SecondaryButton>
+                </div>
+              ) : playback.provider === 'youtube' && playback.embedUrl ? (
+                <iframe
+                  src={playback.embedUrl}
+                  title={currentVideo.title}
+                  allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
+                  allowFullScreen
+                  onLoad={() => setVideoLoading(false)}
+                  className="w-full h-full border-0"
+                />
+              ) : playback.streamUrl ? (
+                <video
+                  src={playback.streamUrl}
+                  controls
+                  controlsList="nodownload"
+                  playsInline
+                  onLoadedData={() => setVideoLoading(false)}
+                  onError={() => {
+                    setVideoLoading(false);
+                    setVideoError(true);
                   }}
-                >
-                  <RefreshCw className="size-3.5" /> Coba Lagi
-                </SecondaryButton>
-              </div>
-            ) : playback.provider === 'youtube' && playback.embedUrl ? (
-              <iframe
-                src={playback.embedUrl}
-                title={currentVideo.title}
-                allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture"
-                allowFullScreen
-                onLoad={() => setVideoLoading(false)}
-                className="w-full h-full border-0"
-              />
-            ) : playback.streamUrl ? (
-              <video
-                src={playback.streamUrl}
-                controls
-                controlsList="nodownload"
-                playsInline
-                onLoadedData={() => setVideoLoading(false)}
-                onError={() => {
-                  setVideoLoading(false);
-                  setVideoError(true);
-                }}
-                onEnded={(e) => {
-                  if (!isCurrentCompleted) {
-                    handleToggleComplete(true, e.currentTarget.currentTime);
-                  }
-                }}
-                className="w-full h-full object-contain bg-black"
-              />
-            ) : null}
+                  onEnded={(e) => {
+                    if (!isCurrentCompleted) {
+                      handleToggleComplete(true, e.currentTarget.currentTime);
+                    }
+                  }}
+                  className="w-full h-full object-contain bg-black"
+                />
+              ) : null}
 
-            {videoLoading && playback?.playable && !videoError && (
-              <div className="absolute inset-0 bg-slate-950/50 grid place-items-center text-white text-xs pointer-events-none">
-                Memuat pemutar video...
-              </div>
-            )}
-          </div>
+              {videoLoading && playback?.playable && !videoError && (
+                <div className="absolute inset-0 bg-slate-950/50 grid place-items-center text-white text-xs pointer-events-none">
+                  Memuat pemutar video...
+                </div>
+              )}
+            </div>
+          )}
 
           {currentVideo && (
             <div className="bg-white rounded-3xl p-6 border border-neutral-200/90 space-y-4">
@@ -288,6 +311,8 @@ export function CoursePlayerClient({
                                   active ? 'text-white' : 'text-emerald-600'
                                 }`}
                               />
+                            ) : v.lesson_type === 'text' || v.video_provider === 'text' ? (
+                              <FileText className="size-4 shrink-0" />
                             ) : (
                               <PlayCircle className="size-4 shrink-0" />
                             )}

@@ -32,14 +32,24 @@ export function getRecruitmentWindowState(
     recruitment_status: string;
     registration_open_at: string;
     registration_close_at: string;
+    results_published_at?: string | null;
   },
   referenceTimeMs = Date.now()
 ) {
   const openMs = new Date(period.registration_open_at).getTime();
   const closeMs = new Date(period.registration_close_at).getTime();
-  const isClosed = period.recruitment_status !== 'published' || referenceTimeMs > closeMs;
-  const isUpcoming = !isClosed && referenceTimeMs < openMs;
-  const isOpen = !isClosed && !isUpcoming;
-  return { isClosed, isUpcoming, isOpen };
+  const isClosed =
+    period.recruitment_status === 'closed' ||
+    period.recruitment_status === 'archived' ||
+    period.recruitment_status === 'draft' ||
+    (period.recruitment_status === 'published' &&
+      referenceTimeMs > closeMs &&
+      Boolean(period.results_published_at));
+  const isInProgress =
+    !isClosed && period.recruitment_status === 'published' && referenceTimeMs > closeMs;
+  const isUpcoming =
+    !isClosed && !isInProgress && period.recruitment_status === 'published' && referenceTimeMs < openMs;
+  const isOpen = !isClosed && !isInProgress && !isUpcoming;
+  return { isClosed, isInProgress, isUpcoming, isOpen };
 }
 

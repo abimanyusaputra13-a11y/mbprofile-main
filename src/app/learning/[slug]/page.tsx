@@ -13,6 +13,8 @@ import {
   Building2,
   CheckCircle2,
   Clock,
+  FileText,
+  GraduationCap,
   Layers,
   PlayCircle,
   Star,
@@ -76,6 +78,11 @@ export default async function LearningCourseDetailPage({
                 <Badge variant="neutral" size="sm">
                   {DIFFICULTY_LABELS[course.difficulty_level] || course.difficulty_level}
                 </Badge>
+                {course.is_demo && (
+                  <Badge variant="purple" size="sm">
+                    SIMULASI
+                  </Badge>
+                )}
               </div>
 
               <h1 className="text-2xl sm:text-3xl font-extrabold text-neutral-900">
@@ -100,12 +107,36 @@ export default async function LearningCourseDetailPage({
                   <Clock className="size-3.5" /> {course.estimated_duration}
                 </span>
                 <span className="inline-flex items-center gap-1">
-                  <Layers className="size-3.5" /> {sections.length} Bab • {videos.length} Video
+                  <Layers className="size-3.5" /> {sections.length} Bab • {videos.length} Materi
                 </span>
                 <span className="inline-flex items-center gap-1">
                   <Users className="size-3.5" /> {course.enrollment_count} Peserta
                 </span>
               </div>
+
+              {course.instructor_name && (
+                <div className="pt-3 border-t border-neutral-100 flex items-start gap-3">
+                  <div className="size-9 rounded-full bg-blue-50 text-blue-700 grid place-items-center shrink-0">
+                    <GraduationCap className="size-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="text-xs font-bold text-neutral-900">
+                      {course.instructor_name}
+                      {course.instructor_title && (
+                        <span className="font-normal text-neutral-500">
+                          {' '}
+                          • {course.instructor_title}
+                        </span>
+                      )}
+                    </p>
+                    {course.instructor_bio && (
+                      <p className="text-[11px] text-neutral-500 mt-0.5 leading-relaxed">
+                        {course.instructor_bio}
+                      </p>
+                    )}
+                  </div>
+                </div>
+              )}
             </div>
 
             {course.full_description && (
@@ -159,7 +190,11 @@ export default async function LearningCourseDetailPage({
                               className="px-4 py-2.5 flex items-center justify-between text-xs text-neutral-700"
                             >
                               <span className="inline-flex items-center gap-2">
-                                <PlayCircle className="size-4 text-blue-600 shrink-0" />
+                                {v.lesson_type === 'text' || v.video_provider === 'text' ? (
+                                  <FileText className="size-4 text-blue-600 shrink-0" />
+                                ) : (
+                                  <PlayCircle className="size-4 text-blue-600 shrink-0" />
+                                )}
                                 <span>{v.title}</span>
                               </span>
                               {v.duration_seconds ? (

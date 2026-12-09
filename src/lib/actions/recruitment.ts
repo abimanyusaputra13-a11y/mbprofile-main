@@ -5,6 +5,7 @@ import { createPublicClient } from '@/lib/supabase/server';
 import { requirePermission } from '@/lib/auth';
 import { logServerError, toSafeErrorMessage } from '@/lib/errors';
 import { isValidUuid, validateStringField } from '@/lib/validation';
+import { getRecruitmentWindowState } from '@/lib/organizations/helpers';
 import type {
   PublicRecruitmentDetail,
   PublicRecruitmentItem,
@@ -31,7 +32,7 @@ export interface RecruitmentActionResult {
 export async function getPublicRecruitments(options?: {
   search?: string;
   category?: string;
-  status?: 'open' | 'upcoming' | 'closed' | 'all';
+  status?: 'open' | 'upcoming' | 'in_progress' | 'closed' | 'all';
   division?: string;
   sort?: 'deadline_asc' | 'deadline_desc' | 'newest';
   page?: number;
@@ -107,12 +108,11 @@ export async function getPublicRecruitments(options?: {
 
   if (options?.status && options.status !== 'all') {
     items = items.filter((i) => {
-      const openMs = new Date(i.period.registration_open_at).getTime();
-      const closeMs = new Date(i.period.registration_close_at).getTime();
-      const isClosed = i.period.recruitment_status === 'closed' || now > closeMs;
-      if (options.status === 'closed') return isClosed;
-      if (options.status === 'upcoming') return !isClosed && now < openMs;
-      return !isClosed && now >= openMs && now <= closeMs;
+      const state = getRecruitmentWindowState(i.period, now);
+      if (options.status === 'closed') return state.isClosed;
+      if (options.status === 'in_progress') return state.isInProgress;
+      if (options.status === 'upcoming') return state.isUpcoming;
+      return state.isOpen;
     });
   }
 

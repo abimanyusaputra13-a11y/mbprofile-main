@@ -11,7 +11,7 @@ import { ErrorState } from '@/components/ui/ErrorState';
 import { LoadingState } from '@/components/ui/LoadingState';
 import { ORGANIZATION_CATEGORIES } from '@/types/organization';
 import type { PublicRecruitmentItem } from '@/types/recruitment';
-import { Briefcase, ChevronLeft, ChevronRight } from 'lucide-react';
+import { Briefcase, ChevronLeft, ChevronRight, Info } from 'lucide-react';
 
 interface DirectoryClientProps {
   initialItems: PublicRecruitmentItem[];
@@ -32,7 +32,7 @@ export function DirectoryClient({
 
   const [search, setSearch] = useState('');
   const [category, setCategory] = useState('');
-  const [status, setStatus] = useState<'all' | 'open' | 'upcoming' | 'closed'>('all');
+  const [status, setStatus] = useState<'all' | 'open' | 'upcoming' | 'in_progress' | 'closed'>('all');
   const [division, setDivision] = useState('');
   const [sort, setSort] = useState<'deadline_asc' | 'deadline_desc' | 'newest'>('deadline_asc');
   const [page, setPage] = useState(1);
@@ -42,7 +42,7 @@ export function DirectoryClient({
   const fetchList = (next: {
     search?: string;
     category?: string;
-    status?: 'all' | 'open' | 'upcoming' | 'closed';
+    status?: 'all' | 'open' | 'upcoming' | 'in_progress' | 'closed';
     division?: string;
     sort?: 'deadline_asc' | 'deadline_desc' | 'newest';
     page?: number;
@@ -125,7 +125,7 @@ export function DirectoryClient({
             label="Status Rekrutmen"
             value={status}
             onChange={(val) => {
-              const nextStatus = val as 'all' | 'open' | 'upcoming' | 'closed';
+              const nextStatus = val as 'all' | 'open' | 'upcoming' | 'in_progress' | 'closed';
               setStatus(nextStatus);
               fetchList({ status: nextStatus, page: 1 });
             }}
@@ -133,6 +133,7 @@ export function DirectoryClient({
               { value: 'all', label: 'Semua Status' },
               { value: 'open', label: 'Sedang Dibuka' },
               { value: 'upcoming', label: 'Segera Dibuka' },
+              { value: 'in_progress', label: 'Proses Seleksi' },
               { value: 'closed', label: 'Sudah Ditutup' },
             ]}
           />
@@ -153,6 +154,26 @@ export function DirectoryClient({
           />
         </div>
       </div>
+
+      {items.some((item) => item.period.is_demo) && (
+        <div className="rounded-2xl border border-purple-200 bg-purple-50/80 px-4 py-3 flex items-start gap-3 text-xs text-purple-900">
+          <Info className="size-4 text-purple-700 shrink-0 mt-0.5" />
+          <p className="leading-relaxed">
+            <strong>Contoh Rekrutmen (Simulasi / Demo):</strong> Peluang bertanda{' '}
+            <span className="font-bold">SIMULASI</span> merupakan data demonstrasi untuk
+            menampilkan alur rekrutmen platform dan bukan pengumuman resmi dari organisasi terkait.
+          </p>
+        </div>
+      )}
+
+      {!isPending && !error && (
+        <div className="flex items-center justify-between text-xs text-neutral-500 px-1">
+          <span>
+            Menampilkan <strong className="text-neutral-800">{items.length}</strong> dari{' '}
+            <strong className="text-neutral-800">{total}</strong> peluang rekrutmen
+          </span>
+        </div>
+      )}
 
       {isPending ? (
         <LoadingState message="Memuat lowongan rekrutmen..." />

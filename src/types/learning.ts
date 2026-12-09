@@ -8,7 +8,8 @@ export type CoursePublicationStatus =
   | 'rejected'
   | 'archived';
 export type CourseAccessType = 'free';
-export type VideoProviderType = 'youtube' | 'supabase_storage' | 'external_url';
+export type LessonType = 'video' | 'text';
+export type VideoProviderType = 'youtube' | 'supabase_storage' | 'external_url' | 'text';
 
 export interface LearningCategoryRow {
   id: string;
@@ -34,6 +35,10 @@ export interface LearningCourseRow {
   rejection_reason: string | null;
   access_type: CourseAccessType;
   enrollment_count: number;
+  instructor_name?: string;
+  instructor_title?: string;
+  instructor_bio?: string;
+  is_demo?: boolean;
   created_by: string;
   published_at: string | null;
   created_at: string;
@@ -54,6 +59,8 @@ export interface LearningVideoRow {
   course_id: string;
   title: string;
   description: string;
+  lesson_type?: LessonType;
+  content_markdown?: string;
   video_provider: VideoProviderType;
   video_source: string;
   storage_path: string | null;

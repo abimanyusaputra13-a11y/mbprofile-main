@@ -43,7 +43,7 @@ export interface LearningActionResult {
 }
 
 const VALID_DIFFICULTIES = new Set<string>(['beginner', 'intermediate', 'advanced']);
-const VALID_PROVIDERS = new Set<string>(['youtube', 'supabase_storage', 'external_url']);
+const VALID_PROVIDERS = new Set<string>(['youtube', 'supabase_storage', 'external_url', 'text']);
 
 // ==============================================================================
 // 1. Public Catalog & Course Detail
@@ -351,7 +351,13 @@ export async function getCoursePlayerData(slug: string, activeVideoId?: string) 
 
   let playback: ResolvedPlaybackSource | null = null;
   if (currentVideo) {
-    if (currentVideo.video_provider === 'youtube') {
+    if (currentVideo.lesson_type === 'text' || currentVideo.video_provider === 'text') {
+      playback = {
+        provider: 'text',
+        playable: true,
+        contentMarkdown: currentVideo.content_markdown || currentVideo.description || '',
+      };
+    } else if (currentVideo.video_provider === 'youtube') {
       const embedUrl = extractYouTubeEmbedUrl(currentVideo.video_source);
       playback = embedUrl
         ? { provider: 'youtube', playable: true, embedUrl }
@@ -812,12 +818,21 @@ export async function upsertLearningVideoAction(formData: FormData): Promise<Lea
   });
   if (!titleCheck.valid) return { error: titleCheck.error };
 
-  const provider = String(formData.get('videoProvider') || 'youtube').trim() as VideoProviderType;
-  if (!VALID_PROVIDERS.has(provider)) return { error: 'Provider video tidak valid.' };
+  const lessonType = String(formData.get('lessonType') || 'video').trim() === 'text' ? 'text' : 'video';
+  const provider =
+    lessonType === 'text'
+      ? ('text' as VideoProviderType)
+      : (String(formData.get('videoProvider') || 'youtube').trim() as VideoProviderType);
+  if (!VALID_PROVIDERS.has(provider)) return { error: 'Provider materi tidak valid.' };
 
   const rawSource = String(formData.get('videoSource') || '').trim();
   const sourceCheck = validateVideoSource(provider, rawSource);
   if (!sourceCheck.valid) return { error: sourceCheck.error };
+
+  const contentMarkdown = String(formData.get('contentMarkdown') || '').trim();
+  if (lessonType === 'text' && !contentMarkdown) {
+    return { error: 'Konten bacaan materi wajib diisi untuk materi teks.' };
+  }
 
   const durationSec = Number(formData.get('durationSeconds') || 0);
 
@@ -826,6 +841,8 @@ export async function upsertLearningVideoAction(formData: FormData): Promise<Lea
     section_id: sectionId,
     title: titleCheck.value,
     description: String(formData.get('description') || '').trim(),
+    lesson_type: lessonType,
+    content_markdown: contentMarkdown,
     video_provider: provider,
     video_source: sourceCheck.normalized,
     storage_path: provider === 'supabase_storage' ? sourceCheck.normalized : null,

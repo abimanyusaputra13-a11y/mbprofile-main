@@ -7,11 +7,15 @@ import { Building2, Calendar, CheckCircle2, ArrowUpRight, Users } from 'lucide-r
 
 export function RecruitmentCard({ item }: { item: PublicRecruitmentItem }) {
   const { period, organization, positions } = item;
-  const { isClosed, isUpcoming } = getRecruitmentWindowState(period);
+  const { isClosed, isInProgress, isUpcoming } = getRecruitmentWindowState(period);
 
   const statusBadge = isClosed ? (
     <Badge variant="neutral" size="sm">
       Ditutup
+    </Badge>
+  ) : isInProgress ? (
+    <Badge variant="brand" size="sm">
+      Proses Seleksi
     </Badge>
   ) : isUpcoming ? (
     <Badge variant="yellow" size="sm">
@@ -53,7 +57,14 @@ export function RecruitmentCard({ item }: { item: PublicRecruitmentItem }) {
               <p className="text-[11px] text-neutral-500 truncate">{organization.category}</p>
             </div>
           </div>
-          {statusBadge}
+          <div className="flex flex-col items-end gap-1 shrink-0">
+            {statusBadge}
+            {period.is_demo && (
+              <Badge variant="purple" size="sm">
+                SIMULASI
+              </Badge>
+            )}
+          </div>
         </div>
 
         <div>
