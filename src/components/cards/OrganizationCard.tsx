@@ -16,46 +16,34 @@ export function OrganizationCard({ organization }: OrganizationCardProps) {
       className="group bg-white rounded-3xl border border-neutral-200/90 hover:border-blue-400 shadow-xs hover:shadow-xl transition-all duration-300 overflow-hidden flex flex-col justify-between"
     >
       <div>
-        {/* Cover strip */}
-        <div className="relative h-24 bg-linear-to-r from-blue-600 via-blue-700 to-indigo-700 overflow-hidden">
-          {organization.cover_image_url && (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={organization.cover_image_url}
-              alt=""
-              className="w-full h-full object-cover opacity-85 group-hover:scale-105 transition-transform duration-300"
-            />
-          )}
-          <div className="absolute top-3 right-3">
-            {organization.verification_status === 'verified' && (
-              <Badge variant="green" size="sm" className="shadow-xs">
-                <CheckCircle2 className="size-3 mr-1" />
-                Terverifikasi
-              </Badge>
-            )}
-          </div>
-        </div>
-
         {/* Body */}
-        <div className="px-5 pb-5 pt-0">
-          <div className="-mt-8 mb-3 flex items-end justify-between gap-3">
-            <div className="size-16 rounded-2xl bg-white border-2 border-white shadow-md overflow-hidden grid place-items-center shrink-0">
+        <div className="p-5">
+          <div className="mb-3.5 flex items-start justify-between gap-3">
+            <div className="size-14 rounded-2xl bg-white border border-neutral-200/90 shadow-xs overflow-hidden grid place-items-center shrink-0">
               {organization.logo_url ? (
                 // eslint-disable-next-line @next/next/no-img-element
                 <img
                   src={organization.logo_url}
                   alt={organization.name}
-                  className="w-full h-full object-cover"
+                  className="w-full h-full object-contain p-1.5"
                 />
               ) : (
                 <div className="w-full h-full bg-blue-50 text-blue-600 grid place-items-center">
-                  <Building2 className="size-7" />
+                  <Building2 className="size-6" />
                 </div>
               )}
             </div>
-            <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 group-hover:translate-x-0.5 transition">
-              Lihat Profil <ArrowUpRight className="size-3.5" />
-            </span>
+            <div className="flex flex-col items-end gap-1.5">
+              {organization.verification_status === 'verified' && (
+                <Badge variant="green" size="sm">
+                  <CheckCircle2 className="size-3 mr-1" />
+                  Terverifikasi
+                </Badge>
+              )}
+              <span className="inline-flex items-center gap-1 text-[11px] font-semibold text-blue-600 group-hover:translate-x-0.5 transition">
+                Lihat Profil <ArrowUpRight className="size-3.5" />
+              </span>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-1.5 mb-2">
