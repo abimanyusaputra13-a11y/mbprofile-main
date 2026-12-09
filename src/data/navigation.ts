@@ -1,0 +1,13 @@
+import { NavRoute } from '@/types';
+
+export const PRIMARY_NAV_ROUTES: NavRoute[] = [
+  { name: 'Home', path: '/', description: 'Beranda & Kilas Departemen Manajemen Bisnis ITS' },
+  { name: 'Who Are We?', path: '/about', description: 'Profil, Visi Misi, Sejarah, & Laboratorium' },
+  { name: 'Mata Kuliah', path: '/courses', description: 'Silabus Resmi & Modul Mingguan Interaktif' },
+  { name: 'Organisasi', path: '/organisasi', description: 'Direktori Organisasi & Komunitas Mahasiswa' },
+  { name: 'Rekrutmen', path: '/rekrutmen', description: 'Peluang Open Recruitment Organisasi Kampus' },
+  { name: 'Learning', path: '/learning', description: 'Kursus Video Gratis dari Organisasi Kampus' },
+  { name: 'Materi dan Soal', path: '/materi-soal', description: 'Kompilasi Bahan Belajar & Dokumen Arsip' },
+  { name: 'Daftar Dosen', path: '/dosen', description: 'Pimpinan Departemen, Dosen, & Tenaga Kependidikan' },
+  { name: 'Wall of Fame', path: '/wall-of-fame', description: 'Apresiasi Prestasi Mahasiswa Manajemen Bisnis' },
+];
